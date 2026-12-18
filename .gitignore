@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/
+# original photos stay on the laptop (shown at the defense); resized copies with EXIF are committed
+raw/
+data/removed_duplicates/
+# weights are too big for git -> GitHub Release, link in README
+*.pt
+_private/
