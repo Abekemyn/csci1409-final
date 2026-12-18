@@ -37,6 +37,11 @@ Weights: `https://github.com/Abekemyn/csci1409-final/releases/tag/v1.0`
 * **Web images (training/validation only).** Wikimedia Commons and Openverse via their public APIs
   (`scripts/download_web.py`). Every file is listed in `data/train_pool/web_sources.csv` with page URL,
   license and author. Images were checked by hand; wrong ones were deleted (see rules below).
+* **Kazakh Banknote Image Dataset** (training/validation only): Mendeley Data, CC BY 4.0,
+  https://data.mendeley.com/datasets/gyw87k93yb/1 (`scripts/download_mendeley.py`). Real photos of notes on varied
+  backgrounds; folders 500, 1000, 2000, 5000_new, 5000_new_single, 5000_old, 10000, 20000 are used, the `Mix` folder
+  (several denominations in one photo) is not. Many photos show several notes **of the same denomination**; the label
+  is that denomination. Files listed in `data/train_pool/mendeley_sources.csv` with the original SHA-256.
 * **Own training photos.** Taken with my phone, banknotes with ids `o01, o02, …`.
 * **Own test photos.** Taken with my phone, *different physical banknotes* with ids `t01, t02, …`.
   No synthetic or web images in the test set. Originals with EXIF are kept on my laptop and shown at the defense;
@@ -46,14 +51,16 @@ No synthetic or generated images are used anywhere.
 
 ### File names
 `data/<split>/<class>/<class>_<object>_<k>.jpg`, e.g. `data/test/5000/5000_t03_07.jpg` = 7th photo of test banknote t03.
-Web images: `web_<site>_<hash>.jpg`.
+Web images: `web_<site>_<hash>.jpg`. Mendeley images: `mendeley_<folder>_<file>.jpg`.
 
 ### Splits and leakage control
 1. **Test set** = everything in `data/test/`. Committed and frozen (`scripts/freeze_test.py` writes SHA-256 of
    every file) **before any training**. `scripts/freeze_test.py --verify` runs before every training and evaluation.
 2. **Train/val** = `data/train_pool/`, split 80/20 with `StratifiedGroupKFold` (seed 42).
    The group is the physical banknote (`<class>_<object>`) or the single web image, so photos of the same
-   banknote are never in both train and val.
+   banknote are never in both train and val. Known limitation: the Mendeley photos carry no banknote id, so the
+   same physical notes can appear in both train and val there; validation scores can be optimistic. This is one
+   reason the final answer comes only from my own test set of different banknotes.
 3. A banknote id is never used in both train_pool and test (`make_splits.py` stops with an error otherwise).
 4. Near-duplicates are found with a perceptual hash (`scripts/check_duplicates.py`, Hamming distance ≤ 6).
    Duplicates inside train_pool are removed; any train_pool ↔ test match stops the pipeline.
@@ -63,7 +70,7 @@ Web images: `web_<site>_<hash>.jpg`.
 ### Labeling rules
 * The label is the **denomination printed on the note**, regardless of series (old 2006–2012 design or the new
   "Saka style" 2023+ design), side (front or back) or orientation.
-* One photo shows **one banknote**. The note must cover at least ~30% of the frame and the denomination must be
+* One test photo shows **one banknote** (training photos may show several notes of the same denomination). The note must cover at least ~30% of the frame and the denomination must be
   readable for a human.
 * Allowed: partial folding, hand holding the note, any background, any light, angles up to ~45°.
 * **Unclear cases:**

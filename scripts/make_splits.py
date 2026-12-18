@@ -27,6 +27,8 @@ def scan(folder: Path) -> pd.DataFrame:
             stem = f.stem
             if stem.startswith("web_"):
                 group, source = stem, "web"           # each web image is its own group
+            elif stem.startswith("mendeley_"):
+                group, source = stem, "mendeley"      # public dataset image, its own group
             else:
                 parts = stem.split("_")                # <class>_<object>_<k>
                 group, source = f"{c}_{parts[1]}", "own"
