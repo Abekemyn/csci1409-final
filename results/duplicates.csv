@@ -1,0 +1,3 @@
+kind,a,b,distance
+pool-pool,data/train_pool/10000/web_commons_05e51049c8.jpg,data/train_pool/10000/web_commons_840a54c38c.jpg,6
+pool-pool,data/train_pool/2000/web_commons_434a467f4a.jpg,data/train_pool/2000/web_commons_ff6bee00db.jpg,6

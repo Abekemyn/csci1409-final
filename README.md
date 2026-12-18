@@ -29,7 +29,7 @@ _Filled in after `scripts/final_test.sh`._
 | ResNet18 fine-tuned, no augmentation | 1 | | |
 | Small CNN, no augmentation | 1 | | |
 
-Weights: `https://github.com/baimukhanalan/csci1409-final/releases/tag/v1.0`
+Weights: `https://github.com/Abekemyn/csci1409-final/releases/tag/v1.0`
 
 ## Data
 

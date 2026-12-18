@@ -1,7 +1,7 @@
 # Report template (1–2 pages → export to PDF)
 
 **Title:** Does transfer learning work on real phone photos of tenge banknotes?
-**Author:** … · CSCI1409 Final Project, Option A · repo: https://github.com/baimukhanalan/csci1409-final
+**Author:** … · CSCI1409 Final Project, Option A · repo: https://github.com/Abekemyn/csci1409-final
 
 ## 1. What I did
 Six-class classifier for Kazakhstani banknotes (500…20 000 ₸). Trained on N web images + M own photos,
