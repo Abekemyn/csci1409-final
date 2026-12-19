@@ -1,0 +1,25 @@
+{
+  "model": "finetune",
+  "seed": 1,
+  "epochs": 8,
+  "lr": 0.0001,
+  "batch_size": 32,
+  "weight_decay": 0.0001,
+  "dropout": 0.0,
+  "no_aug": false,
+  "tag": "",
+  "notes": "",
+  "workers": 2,
+  "augment": true,
+  "run_id": "finetune_aug_d0.0_s1",
+  "classes": [
+    "500",
+    "1000",
+    "2000",
+    "5000",
+    "10000",
+    "20000"
+  ],
+  "params_total": 11179590,
+  "params_trainable": 11179590
+}

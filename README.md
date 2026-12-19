@@ -23,12 +23,15 @@ Test set: **152 own phone photos** (`data/test/`, frozen and pushed in commit `9
 Per class: 500 — 28, 1000 — 27, 2000 — 20, 5000 — 27, 10000 — 40, 20000 — 10.
 Three phones: Samsung Galaxy A26 (`t01`), iPhone 13 Pro Max (`t02`), iPhone 15 Pro Max (`t03`).
 
-**Seed 0 (seeds 1 and 2 are still training; table will be updated with mean ± std):**
+**3 seeds, mean ± std (sample std over seeds 0, 1, 2):**
 
-| Model | Epochs | Best epoch | Val macro-F1 | **Test macro-F1** | Test accuracy |
-|---|---|---|---|---|---|
-| Small CNN from scratch | 8 | 8 | 0.890 | **0.648** | 0.658 (100/152) |
-| ResNet18 fine-tuned (ImageNet) | 8 | 5 | 0.992 | **0.643** | 0.651 (99/152) |
+| Model | Epochs | Val macro-F1 | **Test macro-F1** | Test accuracy |
+|---|---|---|---|---|
+| Small CNN from scratch | 8 | 0.896 ± 0.008 | **0.650 ± 0.013** | 0.678 ± 0.034 |
+| ResNet18 fine-tuned (ImageNet) | 8 | 0.987 ± 0.004 | **0.626 ± 0.021** | 0.632 ± 0.024 |
+
+Per seed (test macro-F1): scratch 0.648 / 0.639 / 0.664, ResNet18 0.643 / 0.602 / 0.633.
+Summary files: `results/test_summary.csv`, `results/test_per_run.csv`.
 
 Recompute: `python -m src.metrics runs/<run>/test_predictions.csv` (copies in `results/test/`).
 
@@ -39,12 +42,12 @@ Recompute: `python -m src.metrics runs/<run>/test_predictions.csv` (copies in `r
 * The biggest error is **1000 → 5000** (ResNet18: 21 of 27). The new 2024-series 1000 note is
   pink-orange like 5000 and is rare in the training data; the model relies on colour, not on the number.
 * ResNet18 also predicts **10000 → 5000** on 16 of 40 photos of the old blue 10000 series.
-* The difference between the two models on the test set (0.643 vs 0.648) is within noise for 152
-  photos (one photo ≈ 0.7 % accuracy). This is a **negative result**: pretraining helped a lot on
+* On the test set the scratch CNN is even slightly ahead (0.650 vs 0.626 macro-F1, about 1–2 std,
+  152 photos, one photo ≈ 0.7 % accuracy), so pretraining gave **no gain on own photos**. This is a **negative result**: pretraining helped a lot on
   validation (+10 points) but not on real photos, because the training data does not cover them.
 * Limitation: 20000 has only 10 test photos, all from one phone session.
 
-Confusion matrices (rows = true, columns = predicted; order 500, 1000, 2000, 5000, 10000, 20000):
+Confusion matrices for seed 0 (rows = true, columns = predicted; order 500, 1000, 2000, 5000, 10000, 20000):
 
 ```
 ResNet18 fine-tuned            Small CNN from scratch

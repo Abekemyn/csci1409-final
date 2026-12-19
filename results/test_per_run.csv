@@ -1,0 +1,7 @@
+run_id,model,augment,dropout,seed,accuracy,macro_f1
+finetune_aug_d0.0_s0,finetune,True,0.0,0,0.6513,0.6425
+finetune_aug_d0.0_s1,finetune,True,0.0,1,0.6053,0.6021
+finetune_aug_d0.0_s2,finetune,True,0.0,2,0.6382,0.6327
+scratch_aug_d0.3_s0,scratch,True,0.3,0,0.6579,0.648
+scratch_aug_d0.3_s1,scratch,True,0.3,1,0.6579,0.6393
+scratch_aug_d0.3_s2,scratch,True,0.3,2,0.7171,0.6639

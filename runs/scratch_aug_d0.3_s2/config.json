@@ -1,0 +1,25 @@
+{
+  "model": "scratch",
+  "seed": 2,
+  "epochs": 8,
+  "lr": 0.001,
+  "batch_size": 32,
+  "weight_decay": 0.0001,
+  "dropout": 0.3,
+  "no_aug": false,
+  "tag": "",
+  "notes": "",
+  "workers": 2,
+  "augment": true,
+  "run_id": "scratch_aug_d0.3_s2",
+  "classes": [
+    "500",
+    "1000",
+    "2000",
+    "5000",
+    "10000",
+    "20000"
+  ],
+  "params_total": 390438,
+  "params_trainable": 390438
+}

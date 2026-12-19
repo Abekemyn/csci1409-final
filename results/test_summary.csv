@@ -1,0 +1,3 @@
+model,augment,dropout,n_seeds,macro_f1_mean,macro_f1_std,acc_mean,acc_std
+finetune,True,0.0,3,0.6258,0.021,0.6316,0.0237
+scratch,True,0.3,3,0.6504,0.0125,0.6776,0.0342
