@@ -1,0 +1,54 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>CSCI1409 Final Report</title><style>
+@page{size:A4;margin:14mm 15mm}body{font:10pt/1.35 -apple-system,Helvetica,Arial,sans-serif;color:#111}
+h1{font-size:15pt;margin:0 0 2px}h2{font-size:11.5pt;margin:10px 0 3px;border-bottom:1px solid #ccc}
+.sub{color:#555;margin-bottom:6px}table{border-collapse:collapse;margin:4px 0;font-size:9.5pt}
+td,th{border:1px solid #bbb;padding:2px 6px;text-align:center}th{background:#f0f0f0}
+.figs{display:flex;gap:6px}.figs img{width:49%}p{margin:3px 0}ul{margin:2px 0;padding-left:18px}
+.note{background:#fff6e0;border:1px solid #e8c56b;padding:4px 7px;margin:5px 0}</style></head><body>
+<h1>Does transfer learning work on real photos of tenge banknotes?</h1>
+<div class="sub">CSCI1409 Deep Learning — Final Project, Option A · Repository: github.com/Abekemyn/csci1409-final</div>
+
+<h2>1. Task and question</h2>
+<p>Classify Kazakhstani tenge banknotes into 6 denominations (500, 1000, 2000, 5000, 10000, 20000) from a photo.
+Question: how much does ImageNet pretraining help compared with a small CNN trained from scratch on a few hundred images?
+Main metric: macro-F1 (the classes are imbalanced: 5000 has about 3× more images than the others).</p>
+
+<h2>2. Data</h2>
+<ul><li><b>Training pool:</b> 769 images from the public Mendeley “Kazakh Banknote Image Dataset” (CC BY 4.0) and 28 checked Wikimedia/Openverse images. 54 near-duplicates (pHash distance ≤ 6) and 13 unsuitable web images (commemoratives, 200 tenge, collages, old design) were removed; every removal is listed with its reason in <code>data/train_pool/removed.csv</code>.</li>
+<li><b>Splits:</b> stratified 80/20 train/validation, seed 42. Labels: denomination only, regardless of side or series.</li></ul>
+<div class="note"><b>Status of the test set.</b> The required test set of own phone photos was not complete at submission time (one own photo so far).
+All test numbers below are a <b>pilot</b>: 150 Mendeley images (25 per class) held out from training before any model was trained.
+Because the Mendeley set may contain several shots of the same physical note, pilot scores are probably optimistic.</div>
+
+<h2>3. Models and training</h2>
+<table><tr><th>Model</th><th>Trainable params</th><th>LR</th><th>Notes</th></tr>
+<tr><td>Small CNN from scratch</td><td>~390k</td><td>1e-3</td><td>4 conv blocks (32–256), BN, dropout 0.3</td></tr>
+<tr><td>ResNet18 fine-tuned</td><td>11.2M</td><td>1e-4</td><td>ImageNet weights, new 6-way head</td></tr></table>
+<p>Both: AdamW (wd 1e-4), cosine schedule, batch 32, 20 epochs, cross-entropy, same augmentation (random resized crop, ±15° rotation, perspective, colour jitter, no flips),
+same ImageNet normalisation. The checkpoint is chosen by validation macro-F1 only; the pilot test was evaluated once per model.</p>
+
+<h2>4. Results (pilot, seed 0)</h2>
+<table><tr><th>Model</th><th>Best epoch</th><th>Val macro-F1</th><th>Pilot-test accuracy</th><th>Pilot-test macro-F1</th></tr>
+<tr><td>Small CNN from scratch</td><td>17</td><td>0.928</td><td>0.847 (127/150)</td><td>0.845</td></tr>
+<tr><td><b>ResNet18 fine-tuned</b></td><td>8</td><td>0.984</td><td><b>0.993 (149/150)</b></td><td><b>0.993</b></td></tr></table>
+<p>Pretraining adds about <b>+15 macro-F1 points</b> and converges in 8 epochs instead of 17. Only one seed was run, so no mean ± std yet;
+the planned 3-seed comparison is scripted in <code>scripts/run_all.sh</code>.</p>
+<div class="figs"><img src="sc_curves.png"><img src="ft_curves.png"></div>
+<p style="font-size:8.5pt;color:#555">Loss/F1 curves: left — CNN from scratch, right — fine-tuned ResNet18.</p>
+
+<h2>5. Error analysis</h2>
+<ul><li><b>Fine-tuned ResNet18:</b> 1 error out of 150 — a 1000 predicted as 10000 (similar look and colour, differing by one digit).</li>
+<li><b>CNN from scratch:</b> 23 errors. Recall is lowest for 500 and 20000 (0.64 each); 10000 is over-predicted (precision 0.65), absorbing notes with similar colours. The model relies on colour and texture rather than the printed digits.</li>
+<li><b>Own photo (sanity check):</b> a hand-held 2024-series 1000 tenge. Both models predict 1000, but the fine-tuned model is only 57% confident (5000: 31%). The new 2024 design is likely absent from the training data — a distribution shift the own-photo test set is meant to measure.</li></ul>
+
+<h2>6. Negative result and limitations</h2>
+<p>High pilot scores do not show that the models work on real phone photos: the pilot test comes from the same dataset as training,
+and the one real photo already lowers confidence. The 3-seed comparison and the own-photo test set (≥150 photos, frozen before training) are still to be done.</p>
+
+<h2>7. Reproducibility</h2>
+<p>Pinned <code>requirements.txt</code>; experiment log <code>results/pilot/experiments_pilot.csv</code>; saved predictions in <code>results/pilot/</code>
+(metrics recomputable with <code>python -m src.metrics</code>); weights in GitHub Release v1.0; one-cell demo <code>demo.ipynb</code>.</p>
+
+<h2>8. AI-use statement</h2>
+<p>I used Claude (Anthropic) as an AI assistant in this project. It helped write the code and data-collection scripts and draft this report and the slides, following my instructions. I chose the task, reviewed the code and results, ran the experiments and am responsible for the content.</p>
+</body></html>

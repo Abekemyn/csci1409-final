@@ -1,0 +1,36 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Slides</title><style>
+@page{size:254mm 142.9mm;margin:0}body{margin:0;font-family:-apple-system,Helvetica,Arial,sans-serif;color:#111}
+.s{width:254mm;height:142.9mm;box-sizing:border-box;padding:12mm 16mm;page-break-after:always;position:relative;overflow:hidden}
+h1{font-size:26pt;margin:0 0 6mm}h2{font-size:20pt;margin:0 0 5mm;color:#1a4d8f}p,li{font-size:13pt;line-height:1.4}
+table{border-collapse:collapse;font-size:13pt}td,th{border:1px solid #bbb;padding:5px 12px;text-align:center}th{background:#eef2f8}
+.row{display:flex;gap:8mm;align-items:flex-start}.big{font-size:40pt;font-weight:700;color:#1a4d8f}
+.foot{position:absolute;bottom:6mm;left:16mm;font-size:9pt;color:#777}.warn{background:#fff6e0;border-left:4px solid #e8a83b;padding:3mm 4mm;font-size:12pt}
+</style></head><body>
+<div class="s"><h1>Does transfer learning work on real photos of tenge banknotes?</h1>
+<p>CSCI1409 Final Project — Option A<br>Pretrained ResNet18 vs. small CNN from scratch, 6 denominations (500 … 20000)</p>
+<p style="margin-top:12mm">Metric: macro-F1 &nbsp;·&nbsp; Code, data and weights: github.com/Abekemyn/csci1409-final</p></div>
+
+<div class="s"><h2>Data</h2><ul>
+<li>769 Mendeley images (CC BY 4.0) + 28 checked web images</li>
+<li>Removed 54 near-duplicates (pHash) and 13 unsuitable images, each with a reason</li>
+<li>Train 487 · Val 160 · Pilot test 150 (25 per class, held out before training)</li></ul>
+<div class="warn">Own-photo test set not complete yet (1 photo). Pilot test comes from the same dataset → scores are optimistic.</div></div>
+
+<div class="s"><h2>Results (pilot, seed 0)</h2>
+<table><tr><th>Model</th><th>Val macro-F1</th><th>Pilot acc.</th><th>Pilot macro-F1</th></tr>
+<tr><td>CNN from scratch</td><td>0.928</td><td>0.847</td><td>0.845</td></tr>
+<tr><td><b>ResNet18 fine-tuned</b></td><td>0.984</td><td><b>0.993</b></td><td><b>0.993</b></td></tr></table>
+<div class="row" style="margin-top:5mm"><div class="big">+15 pts</div><p>macro-F1 from ImageNet pretraining;<br>best epoch 8 vs 17</p></div></div>
+
+<div class="s"><h2>Errors</h2><div class="row">
+<div style="flex:1"><ul><li><b>ResNet18:</b> 1/150 — 1000 → 10000</li>
+<li><b>Scratch CNN:</b> 23/150 — recall 0.64 on 500 and 20000; over-predicts 10000 (precision 0.65): relies on colour, not digits</li>
+<li><b>Own photo</b>, 2024-series 1000: both correct, but ResNet18 only 57% sure → new design missing from training data</li></ul></div>
+<img src="own.png" style="width:72mm;border-radius:4px"></div></div>
+
+<div class="s"><h2>Conclusions and next steps</h2><ul>
+<li>Pretraining clearly helps with ~500 training images</li>
+<li><b>Negative result:</b> near-perfect pilot scores ≠ real-world accuracy; one real photo already shows the shift</li>
+<li>Next: own-photo test set (≥150, frozen before training), 3 seeds with mean ± std, error causes on ≥10 errors</li></ul>
+<p class="foot">AI use: Claude (Anthropic) helped write code and drafts under my direction.</p></div>
+</body></html>
