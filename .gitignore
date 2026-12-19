@@ -12,3 +12,4 @@ data/splits_pilot/
 runs_pilot/
 results_pilot/
 experiments_pilot.csv
+logs_local/

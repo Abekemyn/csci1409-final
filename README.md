@@ -19,46 +19,45 @@ Task: classify a photo of a Kazakhstani banknote into one of **6 classes**:
 
 ## Results
 
-> **Status at submission: the required test set of own phone photos was NOT collected.**
-> The numbers below are a **pilot** only: 150 public Mendeley images (25 per class) held out
-> from training (`scripts/make_pilot_split.py`, list in `results/pilot/pilot_test_list.csv`).
-> They are not own photos, one seed only, and the Mendeley set may contain several shots of the
-> same physical banknote, so these scores are likely optimistic. The final 3-seed evaluation on
-> own photos (`scripts/final_test.sh`) has not been run.
+Test set: **152 own phone photos** (`data/test/`, frozen and pushed in commit `96db6c2` before any training).
+Per class: 500 — 28, 1000 — 27, 2000 — 20, 5000 — 27, 10000 — 40, 20000 — 10.
+Three phones: Samsung Galaxy A26 (`t01`), iPhone 13 Pro Max (`t02`), iPhone 15 Pro Max (`t03`).
 
-**Pilot (Mendeley hold-out, n=150, seed 0):**
+**Seed 0 (seeds 1 and 2 are still training; table will be updated with mean ± std):**
 
-| Model | Pilot accuracy | Pilot macro-F1 | Best val macro-F1 |
-|---|---|---|---|
-| Small CNN from scratch | 0.847 (127/150) | 0.845 | see `results/pilot/` |
-| ResNet18 fine-tuned (ImageNet) | 0.993 (149/150) | 0.993 | 0.984 |
+| Model | Epochs | Best epoch | Val macro-F1 | **Test macro-F1** | Test accuracy |
+|---|---|---|---|---|---|
+| Small CNN from scratch | 8 | 8 | 0.890 | **0.648** | 0.658 (100/152) |
+| ResNet18 fine-tuned (ImageNet) | 8 | 5 | 0.992 | **0.643** | 0.651 (99/152) |
 
-Pretraining gave about +15 macro-F1 points in the pilot. The scratch CNN was weakest on 500 and
-20000 (recall 0.64) and over-predicted 10000 (precision 0.65). Predictions are saved in
-`results/pilot/*_pilot_test_predictions.csv`; metrics can be recomputed with
-`python -m src.metrics results/pilot/<file>.csv`.
+Recompute: `python -m src.metrics runs/<run>/test_predictions.csv` (copies in `results/test/`).
 
-**Sanity check on one own photo** (`examples/own_photo_1000_2024.png`, new 2024-series 1000 tenge,
-held in hand; sent as a screenshot, so no EXIF). This is one photo, not the test set.
+**Main finding: a large drop from validation to own photos, and no gain from pretraining on them.**
+* Validation (Mendeley + web, same distribution as training) is almost perfect for ResNet18 (0.99),
+  but on own phone photos both models fall to ~0.65 macro-F1. This is distribution shift:
+  different backgrounds, light, hands, and new banknote series.
+* The biggest error is **1000 → 5000** (ResNet18: 21 of 27). The new 2024-series 1000 note is
+  pink-orange like 5000 and is rare in the training data; the model relies on colour, not on the number.
+* ResNet18 also predicts **10000 → 5000** on 16 of 40 photos of the old blue 10000 series.
+* The difference between the two models on the test set (0.643 vs 0.648) is within noise for 152
+  photos (one photo ≈ 0.7 % accuracy). This is a **negative result**: pretraining helped a lot on
+  validation (+10 points) but not on real photos, because the training data does not cover them.
+* Limitation: 20000 has only 10 test photos, all from one phone session.
 
-| Model | Top prediction | Confidence | Runner-up |
-|---|---|---|---|
-| ResNet18 fine-tuned | **1000** (correct) | 0.57 | 5000 (0.31) |
-| Small CNN from scratch | **1000** (correct) | 0.85 | 5000 (0.13) |
+Confusion matrices (rows = true, columns = predicted; order 500, 1000, 2000, 5000, 10000, 20000):
 
-Both are right, but the fine-tuned model is unsure. The 2024 series has a new design that is
-likely missing from the Mendeley training data, which is exactly the kind of distribution shift
-the own-photo test set is meant to measure.
+```
+ResNet18 fine-tuned            Small CNN from scratch
+[[25  0  0  0  3  0]           [[17  0  0  7  4  0]
+ [ 0  5  0 21  0  1]            [ 0  7  0 19  0  1]
+ [ 1  0  9  4  1  5]            [ 2  0 16  0  0  2]
+ [ 0  0  0 27  0  0]            [ 0  0  0 27  0  0]
+ [ 0  0  0 16 23  1]            [ 1  0  1  9 27  2]
+ [ 0  0  0  0  0 10]]           [ 0  1  0  2  1  6]]
+```
 
-**Planned final table (own phone photos, not filled):**
-
-| Model | Seeds | Test macro-F1 (mean ± std) | Test accuracy |
-|---|---|---|---|
-| Small CNN from scratch (baseline) | 3 | | |
-| ResNet18 fine-tuned | 3 | | |
-| ResNet18 frozen feature extractor | 1 | | |
-| ResNet18 fine-tuned, no augmentation | 1 | | |
-| Small CNN, no augmentation | 1 | | |
+Earlier pilot (150 Mendeley images held out, before the own photos existed): ResNet18 0.993, small CNN
+0.845 macro-F1 — files in `results/pilot/`. The pilot was far too optimistic compared with own photos.
 
 Weights: `https://github.com/Abekemyn/csci1409-final/releases/tag/v1.0`
 
@@ -74,7 +73,7 @@ Weights: `https://github.com/Abekemyn/csci1409-final/releases/tag/v1.0`
   (several denominations in one photo) is not. Many photos show several notes **of the same denomination**; the label
   is that denomination. Files listed in `data/train_pool/mendeley_sources.csv` with the original SHA-256.
 * **Own training photos.** Taken with my phone, banknotes with ids `o01, o02, …`.
-* **Own test photos.** Taken with my phone, *different physical banknotes* with ids `t01, t02, …`.
+* **Own test photos.** Taken with phones, ids `t01, t02, t03` = one photo session per phone.
   No synthetic or web images in the test set. Originals with EXIF are kept on my laptop and shown at the defense;
   the committed copies are resized to 1024 px and keep their EXIF (date, camera).
 
@@ -131,7 +130,7 @@ Web images: `web_<site>_<hash>.jpg`. Mendeley images: `mendeley_<folder>_<file>.
 | LR | 1e-3 | 1e-4 | 1e-3 |
 
 Common: input 224×224, ImageNet normalisation, **cross-entropy loss**, **AdamW** (weight decay 1e-4),
-cosine learning-rate schedule, batch 32, 20 epochs, best epoch chosen by validation macro-F1.
+cosine learning-rate schedule, batch 32, 8 epochs (reduced from 20 for time), best epoch chosen by validation macro-F1.
 
 Augmentation (train only): random resized crop (scale 0.6–1), rotation ±15°, perspective, colour jitter.
 No horizontal flip: a mirrored banknote does not exist in reality.
@@ -157,7 +156,7 @@ python -m src.metrics runs/finetune_aug_d0.0_s0/test_predictions.csv
 Inference on a new photo: `python -m src.predict --weights finetune_aug_d0.0_s0.pt photo.jpg` or `demo.ipynb`.
 
 Hardware, library versions and seed of each run: `runs/<run_id>/env.json`, `runs/<run_id>/config.json`.
-Training was done on a free Google Colab T4 GPU (`notebooks/colab_train.ipynb`).
+Training was done on a MacBook (Apple MPS), about 70 s per epoch.
 
 ## Error analysis
 `python -m src.errors --run runs/<run>` lists every test error (`results/errors/<run>/errors.csv`) and draws

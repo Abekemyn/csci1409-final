@@ -1,0 +1,3 @@
+run_id,time,model,augment,dropout,seed,epochs,lr,batch_size,best_epoch,val_loss,val_acc,val_macro_f1,train_minutes,status,notes,command
+scratch_aug_d0.3_s0,2026-12-19T12:27:55,scratch,True,0.3,0,8,0.001,32,8,0.4093,0.9,0.8903,4.6,ok,,python -m src.train --model scratch --seed 0 --epochs 8
+finetune_aug_d0.0_s0,2026-12-19T12:27:55,finetune,True,0.0,0,8,0.0001,32,5,0.0409,0.9938,0.9916,4.8,ok,,python -m src.train --model finetune --seed 0 --epochs 8
