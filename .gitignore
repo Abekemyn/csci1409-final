@@ -8,3 +8,7 @@ data/removed_duplicates/
 # weights are too big for git -> GitHub Release, link in README
 *.pt
 _private/
+data/splits_pilot/
+runs_pilot/
+results_pilot/
+experiments_pilot.csv

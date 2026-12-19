@@ -19,7 +19,26 @@ Task: classify a photo of a Kazakhstani banknote into one of **6 classes**:
 
 ## Results
 
-_Filled in after `scripts/final_test.sh`._
+> **Status at submission: the required test set of own phone photos was NOT collected.**
+> The numbers below are a **pilot** only: 150 public Mendeley images (25 per class) held out
+> from training (`scripts/make_pilot_split.py`, list in `results/pilot/pilot_test_list.csv`).
+> They are not own photos, one seed only, and the Mendeley set may contain several shots of the
+> same physical banknote, so these scores are likely optimistic. The final 3-seed evaluation on
+> own photos (`scripts/final_test.sh`) has not been run.
+
+**Pilot (Mendeley hold-out, n=150, seed 0):**
+
+| Model | Pilot accuracy | Pilot macro-F1 | Best val macro-F1 |
+|---|---|---|---|
+| Small CNN from scratch | 0.847 (127/150) | 0.845 | see `results/pilot/` |
+| ResNet18 fine-tuned (ImageNet) | 0.993 (149/150) | 0.993 | 0.984 |
+
+Pretraining gave about +15 macro-F1 points in the pilot. The scratch CNN was weakest on 500 and
+20000 (recall 0.64) and over-predicted 10000 (precision 0.65). Predictions are saved in
+`results/pilot/*_pilot_test_predictions.csv`; metrics can be recomputed with
+`python -m src.metrics results/pilot/<file>.csv`.
+
+**Planned final table (own phone photos, not filled):**
 
 | Model | Seeds | Test macro-F1 (mean ± std) | Test accuracy |
 |---|---|---|---|
