@@ -38,6 +38,18 @@ Pretraining gave about +15 macro-F1 points in the pilot. The scratch CNN was wea
 `results/pilot/*_pilot_test_predictions.csv`; metrics can be recomputed with
 `python -m src.metrics results/pilot/<file>.csv`.
 
+**Sanity check on one own photo** (`examples/own_photo_1000_2024.png`, new 2024-series 1000 tenge,
+held in hand; sent as a screenshot, so no EXIF). This is one photo, not the test set.
+
+| Model | Top prediction | Confidence | Runner-up |
+|---|---|---|---|
+| ResNet18 fine-tuned | **1000** (correct) | 0.57 | 5000 (0.31) |
+| Small CNN from scratch | **1000** (correct) | 0.85 | 5000 (0.13) |
+
+Both are right, but the fine-tuned model is unsure. The 2024 series has a new design that is
+likely missing from the Mendeley training data, which is exactly the kind of distribution shift
+the own-photo test set is meant to measure.
+
 **Planned final table (own phone photos, not filled):**
 
 | Model | Seeds | Test macro-F1 (mean ± std) | Test accuracy |
